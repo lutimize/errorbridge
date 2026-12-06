@@ -1,0 +1,11 @@
+{
+  "name": "errorbridge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python -I tests/test_analyzer.py && node tests/pyodide_test.mjs"
+  },
+  "devDependencies": {
+    "pyodide": "314.0.8"
+  }
+}
