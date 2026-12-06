@@ -267,6 +267,59 @@ def _syntax(e, code, lines):
 
 # ---------------------------------------------------------------- runtime
 
+def _user_frame(e):
+    """The innermost traceback frame that runs the student's code."""
+    tb, frame = e.__traceback__, None
+    while tb:
+        if tb.tb_frame.f_code.co_filename == FILENAME:
+            frame = tb.tb_frame
+        tb = tb.tb_next
+    return frame
+
+
+def _concat_fix(e, lines, ln, line):
+    """"Age: " + age  ->  "Age: " + str(age), for names that hold numbers."""
+    frame = _user_frame(e)
+    if frame is None:
+        return None
+    values = {**frame.f_globals, **frame.f_locals}
+    indent = line[: len(line) - len(line.lstrip())]
+    body = line.strip()
+    src = body[:-1] + " pass" if body.endswith(":") else body
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return None
+    def strish(n):
+        if isinstance(n, ast.Constant):
+            return isinstance(n.value, str)
+        if isinstance(n, ast.JoinedStr):
+            return True
+        if isinstance(n, ast.Name):
+            return isinstance(values.get(n.id), str)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
+            return n.func.id in ("str", "input")
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Add):
+            return strish(n.left) or strish(n.right)
+        return False
+
+    def numeric(n):
+        return (isinstance(n, ast.Name) and n.id in values
+                and type(values[n.id]) in (int, float))
+
+    spans = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            for side, other in ((node.left, node.right), (node.right, node.left)):
+                if numeric(side) and strish(other):
+                    spans.append((side.col_offset, side.end_col_offset))
+    if not spans:
+        return None
+    for a, b in sorted(set(spans), reverse=True):
+        body = body[:a] + "str(" + body[a:b] + ")" + body[b:]
+    return _fix(lines, {ln: indent + body})
+
+
 def _runtime(e, code, lines, inputs_used):
     tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == FILENAME]
     last = tb[-1] if tb else None
@@ -370,7 +423,8 @@ def _runtime(e, code, lines, inputs_used):
     if isinstance(e, TypeError):
         m = re.search(r'can only concatenate str \(not "(\w+)"\) to str', msg)
         if m:
-            return done("concat_str", other=m.group(1), from_input=uses_input)
+            fix = _concat_fix(e, lines, ln, line)
+            return done("concat_str", fix, other=m.group(1), from_input=uses_input)
         m = re.search(r"unsupported operand type\(s\) for (.+?): '(\w+)' and '(\w+)'", msg)
         if m:
             return done("bad_operand", op=m.group(1), a=m.group(2), b=m.group(3),

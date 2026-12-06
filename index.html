@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ErrorBridge: Python errors in your language</title>
+  <meta name="description" content="Run Python in your browser. When it breaks, ErrorBridge explains the error in English, Spanish, Chinese, Korean or Vietnamese and suggests a fix.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#code" data-i18n="editor">Your Python code</a>
+  <header class="bar">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="28" height="28">
+      <div>
+        <h1>ErrorBridge</h1>
+        <p class="tagline" data-i18n="tagline">Python error messages, explained in your language.</p>
+      </div>
+    </div>
+    <div class="bar-tools">
+      <label class="field-inline">
+        <span data-i18n="language">Language</span>
+        <select id="lang"></select>
+      </label>
+      <details class="display">
+        <summary data-i18n="display">Display</summary>
+        <div class="display-menu">
+          <label><input type="checkbox" id="opt-big"> <span data-i18n="big">Larger text</span></label>
+          <label><input type="checkbox" id="opt-wide"> <span data-i18n="wide">Wider spacing</span></label>
+          <label><input type="checkbox" id="opt-contrast"> <span data-i18n="contrast">High contrast</span></label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="work">
+    <section class="pane editor-pane" aria-labelledby="code-label">
+      <div class="pane-head">
+        <label id="code-label" for="code" class="pane-title" data-i18n="editor">Your Python code</label>
+        <select id="examples" aria-label="Load a broken example"></select>
+      </div>
+      <div class="editor" id="editor">
+        <div class="gutter" aria-hidden="true"><div class="gutter-inner" id="gutter"></div></div>
+        <div class="code-wrap">
+          <div class="line-mark" id="line-mark" hidden></div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="tab-hint"></textarea>
+        </div>
+      </div>
+      <p class="hint" id="tab-hint"><span data-i18n="shortcut">Ctrl + Enter runs your code.</span> <span data-i18n="tabHint">Tab adds 4 spaces. Press Esc, then Tab, to leave the editor.</span></p>
+      <div class="run-row">
+        <button type="button" id="run" class="btn-primary" disabled>
+          <span data-i18n="run">Run</span>
+        </button>
+        <p class="status" id="status" role="status"></p>
+      </div>
+      <details class="input-box" id="input-box">
+        <summary data-i18n="input">Input</summary>
+        <p class="hint" id="input-help" data-i18n="inputHelp">If your program uses input(), type the answers here, one per line.</p>
+        <textarea id="inputs" rows="3" spellcheck="false" aria-describedby="input-help"></textarea>
+      </details>
+    </section>
+
+    <section class="pane result-pane" aria-labelledby="result-title">
+      <h2 id="result-title" class="visually-hidden">Result</h2>
+      <div id="result" aria-live="polite">
+        <p class="empty" data-i18n="empty">Write or paste Python code, then press Run. When something goes wrong, the explanation appears here.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="privacy">Runs entirely in your browser. Your code is never sent anywhere.</p>
+    <p><a href="https://github.com/lutimize/errorbridge">Source code</a> <span aria-hidden="true">|</span> Python by <a href="https://pyodide.org">Pyodide</a></p>
+  </footer>
+
+  <template id="tpl-diagnosis">
+    <article class="diag">
+      <header class="diag-head">
+        <p class="diag-line"></p>
+        <h3 class="diag-title"></h3>
+      </header>
+      <pre class="diag-code" tabindex="0"></pre>
+      <div class="diag-body">
+        <section>
+          <h4 data-k="what"></h4>
+          <p class="diag-what"></p>
+        </section>
+        <section>
+          <h4 data-k="how"></h4>
+          <p class="diag-how"></p>
+          <p class="diag-tip" hidden></p>
+        </section>
+        <section class="diag-fix" hidden>
+          <h4 data-k="fix"></h4>
+          <div class="fix-rows"></div>
+          <div class="fix-actions">
+            <button type="button" class="btn-primary apply"></button>
+            <button type="button" class="btn-quiet undo" hidden></button>
+          </div>
+        </section>
+        <section class="diag-original">
+          <h4 data-k="original"></h4>
+          <pre class="orig" lang="en"></pre>
+          <div class="glossary" hidden>
+            <h5 data-k="words"></h5>
+            <dl></dl>
+          </div>
+        </section>
+        <div class="diag-actions">
+          <button type="button" class="btn-quiet practice" hidden></button>
+          <button type="button" class="btn-quiet copy"></button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
