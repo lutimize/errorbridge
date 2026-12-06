@@ -312,7 +312,7 @@ select {
 .fix-pair > div { min-width: 0; display: grid; gap: 0.2rem; }
 .tag { font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
 .fix-pair pre {
-  margin: 0; padding: 0.5rem 0.7rem; overflow-x: auto; white-space: pre;
+  margin: 0; padding: 0.5rem 0.7rem; white-space: pre-wrap; overflow-wrap: anywhere;
   border-radius: var(--r-sm); border: 1px solid var(--line);
 }
 .fix-pair .before { background: var(--bad-soft); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 55%, transparent); }
@@ -350,7 +350,6 @@ select {
 @media (max-width: 639px) {
   #code { height: 40dvh; min-height: 14rem; }
   #run { flex: 1 1 100%; }
-  .fix-pair pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .glossary dl { grid-template-columns: 1fr; }
   .glossary dd { margin-bottom: 0.4rem; }
 }

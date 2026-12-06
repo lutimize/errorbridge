@@ -372,7 +372,7 @@ function renderDiagnosis(err) {
   }
 
   const practice = node.querySelector(".practice");
-  const sameKind = EXAMPLES.map((e, i) => [e, i]).filter(([e]) => e.kind === err.kind && e.code !== code.value);
+  const sameKind = EXAMPLES.map((e, i) => [e, i]).filter(([e]) => e.kind === err.kind && e.code.trim() !== code.value.trim());
   if (sameKind.length) {
     practice.hidden = false;
     practice.textContent = t("practice");

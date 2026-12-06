@@ -6,6 +6,7 @@
     "test": "python -I tests/test_analyzer.py && node tests/pyodide_test.mjs"
   },
   "devDependencies": {
+    "playwright-core": "^1.65.2",
     "pyodide": "314.0.8"
   }
 }
